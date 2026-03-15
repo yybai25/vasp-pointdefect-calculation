@@ -1,0 +1,46 @@
+# partitions.yaml  –  Per-partition SLURM configuration
+#
+# global:
+#   max_total_cores:       Maximum total CPU cores this script may occupy simultaneously.
+#   poll_interval_seconds: How often (seconds) to check job status and re-try submission.
+#   free_cores_bypass:     If total idle cores across all partitions exceeds this value,
+#                          the max_total_cores limit is ignored.
+#   modules:               VASP environment modules to load (overrides default).
+#
+# partitions:
+#   <name>:
+#     max_cores_per_job:  Maximum cores a single job may request on this partition.
+#                         Set to 0 to exclude this partition.
+#     priority:           Submission priority. Lower number = higher priority.
+#                         Set to -1 to exclude this partition.
+#                         Partitions with equal priority are broken by free_cores (more = preferred).
+#                         Default: 0.
+#
+# Rule: required_cores = number of atoms in POSCAR (1 atom = 1 core).
+#       actual_cores  = min(required_cores, max_cores_per_job).
+#       A job is submitted to the lowest-priority-number partition where free_cores >= actual_cores.
+
+global:
+  max_total_cores: 320        # max cores this script may occupy simultaneously
+  poll_interval_seconds: 30
+  free_cores_bypass: 256      # bypass max_total_cores when cluster has more idle cores than this
+  # modules:
+  #   - vasp-6.3.0-cpu/
+  #   - intel/oneapi/
+
+partitions:
+  normal:
+    max_cores_per_job: 128
+    priority: 1               # preferred partition
+
+  compute2:
+    max_cores_per_job: 256
+    priority: 2               # used when normal is full
+
+  compute3:
+    max_cores_per_job: 32
+    priority: 3               # last resort (small core limit)
+
+  gpu4090:
+    max_cores_per_job: 128
+    priority: -1              # excluded: never submit here

@@ -1,0 +1,100 @@
+# in.yaml  –  VASP defect calculation configuration
+# Run with: python run.py  (reads prepare/in.yaml by default)
+#           python run.py --infile prepare/in.yaml --partitions prepare/partitions.yaml
+
+# ---------------------------------------------------------------------------
+# Job script settings
+# ---------------------------------------------------------------------------
+job:
+  name: byy
+  exclude: c7          # comma-separated nodes to exclude, e.g. "node01,node02"
+
+# ---------------------------------------------------------------------------
+# Supercell (bulk) calculation  (q=0 only, no charge subfolder)
+#   Directory layout: defects/supercell/<stage>/
+# ---------------------------------------------------------------------------
+bulk: true
+
+# ---------------------------------------------------------------------------
+# Calculation stages  (set to false to skip)
+# ---------------------------------------------------------------------------
+stages:
+  relax:  true
+  static: true
+  dfpt:   true
+
+# ---------------------------------------------------------------------------
+# Defect definitions
+#   charges: list of integers
+#   pos:     fractional coordinates for interstitials (optional)
+# ---------------------------------------------------------------------------
+defects:
+  V_Cu:
+    charges: [-1, 0, 1, 2]
+  Zn_Sn:
+    charges: [-1, 0, 1]
+  Mg_Sn:
+    charges: [-1, 0, 1]
+  Cu_i:
+    charges: [-1, 0, 1]
+    pos: [0.11, 0.11, 0.11]
+
+# ---------------------------------------------------------------------------
+# INCAR parameters
+#   Booleans use YAML syntax (true/false) and are written as T/F in INCAR.
+#   Comments after "#" are stripped.
+# ---------------------------------------------------------------------------
+incar:
+  ISPIN:  2          # spin polarization: 1=non-magnetic, 2=spin-polarized
+  GGA:    PE         # XC functional: PE=PBE, PS=PBEsol, 91=PW91
+
+  PREC:   Accurate   # precision mode
+  ENCUT:  520        # plane-wave cutoff energy (eV)
+  NPAR:   8          # parallelization: sqrt(cores) or sqrt(cores_per_node)
+
+  NELM:   100        # max electronic SCF steps
+  ISMEAR: 0          # smearing: 0=Gaussian (semiconductors/insulators)
+  SIGMA:  0.05       # smearing width (eV)
+  EDIFF:  1.0e-5     # electronic convergence criterion (eV)
+
+  NSW:    200        # max ionic steps
+  IBRION: 2          # ionic relaxation: 2=conjugate gradient
+  ISIF:   2          # relax ions + cell shape + volume
+  EDIFFG: -1.0e-2    # ionic convergence: negative = force criterion (eV/Å)
+  POTIM:  0.5        # force scaling factor
+
+  LORBIT: 11         # write PROCAR with lm-projected DOS
+  LCHARG: true       # write CHGCAR
+  LWAVE:  true       # write WAVECAR
+  LREAL:  false      # projections in reciprocal space (recommended for small cells)
+
+# ---------------------------------------------------------------------------
+# KPOINTS
+# ---------------------------------------------------------------------------
+kpoints:
+  gamma: true        # use Gamma-centered mesh
+  kppa:  1500        # k-points per reciprocal atom (automatic density)
+
+# ---------------------------------------------------------------------------
+# POTCAR
+#   path: base directory containing element POTCAR folders
+#         (can also be set via VASP_POTCAR_PATH environment variable)
+#   Element overrides are optional; built-in defaults cover all elements.
+#   Only list elements where you want to override the default choice.
+# ---------------------------------------------------------------------------
+potcar:
+  path: <your_path>/POT/POT_GGA_PAW_PBE
+  # overrides (optional):
+  Cu: Cu
+  Sn: Sn_d
+
+# ---------------------------------------------------------------------------
+# Email notifications  (remove this section to disable)
+#   password can also be set via VASP_NOTIFY_PASSWORD environment variable
+# ---------------------------------------------------------------------------
+notify:
+  smtp_server: smtp.yeah.net
+  smtp_port:   465
+  sender:      robot10086@yeah.net
+  password:    your_email_password_here
+  recipient:   robot10086@yeah.net

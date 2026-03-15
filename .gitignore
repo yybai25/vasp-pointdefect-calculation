@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+.env
+.venv/
+venv/
+
+# VASP calculation outputs (user-generated, not tracked)
+defects/
+supercell/
+output/
+
+# User-specific input files (copy from examples/ instead)
+prepare/POSCAR
+prepare/in.yaml
+prepare/partitions.yaml
+
+# VASP binary output files
+WAVECAR
+CHGCAR
+CHG
+PROCAR
+DOSCAR
+EIGENVAL
+IBZKPT
+XDATCAR
+vasprun.xml
+
+# SLURM logs
+*.out
+*.err
+slurm-*.out
+
+# Editor / OS
+.DS_Store
+.vscode/
+*.swp
+*.swo
+*~
